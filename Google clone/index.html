@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/png" href="https://media.wired.com/photos/5926ffe47034dc5f91bed4e8/3:2/w_2560%2Cc_limit/google-logo.jpg">
+
+</head>
+<body>
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-content">
+      <div class="loader"></div>
+      <p>Welcome to <span>Google</span></p>
+    </div>
+  </div>
+
+  <header class="head">
+    <div id="links">
+      <a href="Google Image search.html">Image Search</a>
+      <a href="Google Advanced search.html">Advanced Search</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div id="logo">
+      <img src="googlelogo_color_160x56dp.png" alt="Logo">
+    </div>
+
+    <form id="searchForm" action="https://google.com/search" method="get">
+      <div class="search-container">
+        <div class="input-wrapper">
+          <input id="I" name="q" class="search-input" type="text" placeholder="Search the web..." autocomplete="off">
+          <button type="button" id="clearBtn" class="clear-btn" title="Clear"> <i class="fas fa-times"></i></button>
+          <button type="button" id="voiceBtn" class="voice-btn" title="Voice"> <i class="fas fa-microphone"></i></button>
+        </div>
+
+        <div id="recentSearches" class="recent-searches"><ul id="recentList"></ul></div>
+
+        <div id="btns" class="main-buttons">
+          <input type="submit" value="Google Search">
+          <input type="submit" value="I'm Feeling Lucky">
+        </div>
+      </div>
+    </form>
+
+    <div class="quick-categories">
+      <a href="Google Image search.html" class="category-btn"><i class="fas fa-image"></i> Images</a>
+      <a href="#" class="category-btn" onclick="searchNews(event)"><i class="fas fa-newspaper"></i> News</a>
+      <a href="#" class="category-btn" onclick="searchVideos(event)"><i class="fas fa-video"></i> Videos</a>
+      <a href="#" class="category-btn" onclick="searchMaps(event)"><i class="fas fa-map"></i> Maps</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <a class="footer-link" href="#">Privacy</a>
+      <a class="footer-link" href="#">Terms</a>
+      <a class="footer-link" href="#">Settings</a>
+    </div>
+  </footer>
+
+  <script>
+    // Keep JS simple and robust
+    const STORAGE_KEY = 'recentSearches';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('I');
+      const clearBtn = document.getElementById('clearBtn');
+      const voiceBtn = document.getElementById('voiceBtn');
+      const searchForm = document.getElementById('searchForm');
+
+      renderRecentList();
+
+      searchInput.addEventListener('input', () => {
+        clearBtn.style.display = searchInput.value ? 'block' : 'none';
+      });
+
+      clearBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        searchInput.value = '';
+        clearBtn.style.display = 'none';
+        searchInput.focus();
+      });
+
+      voiceBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        alert('Voice search placeholder.');
+      });
+
+      searchForm.addEventListener('submit', (e) => {
+        const q = searchInput.value.trim();
+        if (q) saveRecent(q);
+      });
+
+      searchInput.addEventListener('focus', () => {
+        const box = document.getElementById('recentSearches');
+        if (hasRecent()) box.style.display = 'block';
+      });
+
+      searchInput.addEventListener('blur', () => {
+        setTimeout(() => {
+          const box = document.getElementById('recentSearches');
+          box.style.display = 'none';
+        }, 150);
+      });
+
+      const loadingScreen = document.getElementById('loadingScreen');
+      setTimeout(() => {
+        if (loadingScreen) {
+          loadingScreen.classList.add('hidden');
+        }
+      }, 1600);
+    });
+
+    function saveRecent(q) {
+      const MAX = 5;
+      let arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      arr = arr.filter(x => x !== q);
+      arr.unshift(q);
+      arr = arr.slice(0, MAX);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      renderRecentList();
+    }
+
+    function renderRecentList() {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const ul = document.getElementById('recentList');
+      ul.innerHTML = '';
+      arr.forEach(item => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '#';
+        a.innerHTML = `<i class="fas fa-history"></i> ${item}`;
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          document.getElementById('I').value = item;
+          document.getElementById('searchForm').submit();
+        });
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+    }
+
+    function hasRecent() {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return arr.length > 0;
+    }
+
+    function searchNews(e) { e.preventDefault(); const q = document.getElementById('I').value || 'news'; window.location.href = 'https://google.com/search?q=' + encodeURIComponent(q) + '&tbm=nws'; }
+    function searchVideos(e) { e.preventDefault(); const q = document.getElementById('I').value || 'videos'; window.location.href = 'https://google.com/search?q=' + encodeURIComponent(q) + '&tbm=vid'; }
+    function searchMaps(e) { e.preventDefault(); const q = document.getElementById('I').value || 'maps'; window.location.href = 'https://maps.google.com/maps?q=' + encodeURIComponent(q); }
+  </script>
+</body>
+</html>
